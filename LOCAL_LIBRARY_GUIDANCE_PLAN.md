@@ -1,19 +1,24 @@
 # Local library guidance plan
 
-**Status:** Standard Lyrion signals and the optional APC listening-history
-source are implemented and released  
+**Status:** Track, album and artist listening signals and the optional APC
+listening-history source are implemented and released
+
 **Scope:** Optional local Lyrion signals for Better Call Bliss and the
 BlissMixerLab/native guidance hosts  
-**Last reviewed:** 2026-10-18  
+**Last reviewed:** 2026-11-28
 
 ## Current implementation status
 
-`lms-guidance-library-signals` 0.3.1 and native
-`bliss-guidance-library-signals` v0.3.1 are released and integrated with
+`lms-guidance-library-signals` 0.3.9 and native
+`bliss-guidance-library-signals` v0.3.4 are released and integrated with
 Better Call Bliss and Bliss Mixer Lab. The provider is discoverable, disabled
 by default per host, and reads a trusted read-only `persist.db` snapshot for
 play count, last played, and library age. The hosts retain their existing
-Bliss-first selection and logging policies.
+Bliss-first selection and logging policies. Album and artist play counts sum
+their tracks' values; their last-played values use the most recent known track
+play. Signed controls are combined within bounded signal families. Exact Bliss
+credit artist aggregation is neutral in Lab's time-limited real-time sessions;
+see the [provider design](https://github.com/chrober/lms-guidance-library-signals/blob/main/LISTENING_HISTORY_AGGREGATES_DESIGN.md).
 
 The provider can now detect the enabled Alternative Play Count plugin and use
 its `playCount` and `lastPlayed` columns instead of the corresponding native

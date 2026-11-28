@@ -1,8 +1,10 @@
 # Shared candidate-library inventory plan
 
-Status: implementation in progress on local development branches. The shared
-component, both host integrations, on-demand cache, low-priority post-scan
-refresh and package checks have isolated Pi test coverage. A read-only run
+Status: the shared component, both host integrations, on-demand cache and
+low-priority post-scan refresh are implemented and released. Installed Pi
+tests exercised both hosts, and Lab added in-scope tracks during a live scan.
+Broader portability, concurrency and failure-case verification remains open.
+The original measurements and design notes below are historical. A read-only run
 against real Pi databases took 19.15 seconds to build and 7.87 seconds on a
 cache hit after reducing repeated hashing. After adding overlapping-root
 checks, another run took 26.40 seconds cold and 12.53 seconds warm. These are
@@ -13,16 +15,15 @@ After each host has verified a scope in the current server process, an unchanged
 repeat request can reuse it without another membership scan, while checking
 database observers and artifact integrity. First use after a restart or in the
 other host still reads membership and fingerprints source databases. The
-cross-host and restart no-rescan warm-path goal,
-installed-host and real-player tests, portability, retention and release remain
-open. Nothing has been deployed or released from this work.
+cross-host and restart no-rescan warm-path goal, portability, retention and
+broader performance verification remain open.
 
 Review-driven safeguards now cover stale queue/provider results, foreground
 worker shutdown, same-connection database changes, concurrent publication and
 overlapping-root aliases. Collisions absent from Bliss no longer block a build,
 but when a Bliss-relative identity maps to two distinct local tracks the
-experimental builder still fails closed, even for an unrelated library scope.
-This limitation must be resolved before release. Excluding only ambiguous candidate rows is not sufficient on
+builder fails closed, even for an unrelated library scope. This remains a
+limitation to revisit. Excluding only ambiguous candidate rows is not sufficient on
 its own: ambiguous source-track identities must also be detected so that artist
 repeat-window enforcement cannot silently use the wrong artist. The host's
 warm-cache validation now delegates missing identity-index repairs to its worker
@@ -34,14 +35,14 @@ key to the Lyrion database fingerprint as well as Bliss identity, scan and roots
 Isolated tests cover same-scan artist changes, same- and cross-scope invalidation,
 and unchanged cross-scope reuse. Snapshots omitting colliding local identities
 are marked incomplete and are not reused to build another scope. This remains
-development work: live verification, performance under frequent library writes,
+follow-up work: performance under frequent library writes,
 and a source-safe policy for collisions that are present in Bliss are still open.
 
 ## Goal and scope
 
 Replace duplicate Lyrion virtual-library membership and Bliss track-matching work in Better Call Bliss and Bliss Mixer Lab with one independently usable, host-neutral component: `Plugins::BlissLibrary::CandidateInventory`, maintained in a dedicated `lms-bliss-library` repository and bundled by both hosts. Either host must work without the other being installed or enabled.
 
-**Validation gate:** Lab's observed transient `408` and retry behavior are deferred separately at the user's request. Contract and cache work may proceed, but do not claim end-to-end reliability until real-player selection, queue-preserving failure behavior and responsiveness are verified. Shared-cache work does not itself transfer a Material browser's selected library to a player. Material browser selection, player library and Better Call Bliss's explicitly selected candidate library remain separate concepts.
+**Remaining validation:** Lab's observed transient `408` remains a separate investigation. Live player selection has been verified, but it does not establish reliability under every concurrent change or failure. Shared-cache work does not itself transfer a Material browser's selected library to a player. Material browser selection, player library and Better Call Bliss's explicitly selected candidate library remain separate concepts.
 
 ## Current starting point
 
