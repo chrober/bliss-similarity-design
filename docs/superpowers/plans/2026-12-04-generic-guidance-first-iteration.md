@@ -17,6 +17,8 @@
 - Preserve each host's existing guidance aggregation and overall bounds; do not add a user-configurable global limit in this iteration.
 - A provider with an unknown ID and unknown channels must work through supported declared policies without host-specific source changes. Unknown policies must be visible and neutral, not silently reinterpreted.
 - The combined artist graph, collector migration, and alternative engines are later iterations. Keep existing separate artist paths working until their replacement is ready.
+- Use Essentia research only as a demanding passive compatibility case; do not activate or implement production Essentia guidance in this iteration.
+- Prefer compatible SPI extensions and negotiated capabilities; justify a breaking version only if the audit establishes it is necessary.
 - No changes to Material Skin or upstream `lms-blissmixer`. Do not deploy, restart, publish or migrate data without separate authorization.
 
 ## Baseline and ownership
@@ -34,6 +36,9 @@ Local audit on 2026-12-04: `bliss-playlist-guidance-spi` `8b2a9b4`, `lms-bliss-g
 ### 1. Capture the working baseline
 
 - [ ] Trace discovery, effective settings, provider preparation, scoring, aggregation and rendering in both hosts, including the native processes and provider-owned artifacts. Record exact current paths and policy meanings.
+- [ ] Trace candidate admission and availability across Lab, Better Call Bliss, shared host support, mixer and optimizer: when resources are prepared, whether the complete cohort is known, and how repeated/changing batches, singleton batches and multiple anchors are represented. Produce evidence-backed lifecycle diagrams; distinguish actual implementation from normative SPI guarantees.
+- [ ] Compare job-scoped candidate-identity artifacts, provider-owned read-only data and batch-scoped preparation, including snapshot consistency, lifetimes, memory, process and latency costs. Investigate whether `eligible-candidate-identities-v1` suffices in each path. Select the least disruptive supported approach; do not assume all candidates must be prepared upfront.
+- [ ] Inventory actual native dependency pins, schemas, capabilities and vendored host revisions in the two hosts and existing providers. Produce a compatibility matrix, including `prepare.anchors`, candidate identities and policy negotiation. Note that `Runtime.pm` currently constructs an empty anchors array; verify each actual call path separately before generalizing this finding.
 - [ ] Add or identify deterministic fixtures for both hosts covering existing providers individually and together, zero/disabled settings, target-share and bounded influence, library and repeat constraints, and complete current log/preview output.
 - [ ] Run the relevant existing tests and the added fixtures; record actual commands, revisions and outcomes. Compare the resulting behavior against installed/release baselines separately before asserting parity. Preserve any unrelated uncommitted changes.
 
@@ -41,6 +46,8 @@ Local audit on 2026-12-04: `bliss-playlist-guidance-spi` `8b2a9b4`, `lms-bliss-g
 
 - [ ] Extend the SPI specification and schemas with explicit supported policy/control mappings, candidate and anchor identity, structured explanation and localization metadata, and capability/version negotiation. Use provider-owned opaque identifiers; preserve zero, negative and missing values distinctly.
 - [ ] Define how existing providers map their current settings and channels without changing their meaning. Define safe behavior for older versions and unsupported declarations; never silently interpret an unknown policy as another policy.
+- [ ] Specify provider-side identity binding between host anchor/candidate IDs, Lyrion identities and provider identities; test missing, stale, ambiguous and mismatched mappings. Specify which invalid responses reject a batch and which omissions are allowed, distinguishing neutral, missing, unsupported and failed results.
+- [ ] Specify artifact and resource ownership, lifetime and cleanup on close, cancellation, timeout, provider crash and host termination; session isolation, resource limits and consistent read-only SQLite access. Define mixed-version behavior and rollback for settings, artifacts and provider state before removing any working path.
 - [ ] Add Rust and schema tests for an unfamiliar provider and channels, invalid or unsupported policy, malformed or duplicate signals, zero/negative/confidence values, bounded diagnostics, and capability mismatch. Confirm tests fail before implementing the contract and pass afterward.
 - [ ] Add permutation tests ensuring provider invocation order does not change ordinary weighted results. Preserve current host-specific aggregation and target-share behavior; do not assume policy formulas are identical across hosts.
 
@@ -65,6 +72,8 @@ Local audit on 2026-12-04: `bliss-playlist-guidance-spi` `8b2a9b4`, `lms-bliss-g
 ### 6. Cross-host acceptance and handoff
 
 - [ ] Run the existing SPI, shared-host, Lab, Better Call Bliss, optimizer and mixer test suites plus the new fixtures. Document skipped tests and environment requirements explicitly.
+- [ ] Exercise at least one real host-to-native-provider lifecycle with trusted resource preparation, multiple `score` calls with changing batches, partial coverage and cleanup. Inject cancellation, timeout, malformed responses, process failure and concurrent sessions; assert isolation and no unintended resource deletion.
+- [ ] Where feasible, exercise the existing experimental Essentia provider in passive neutral mode with verified identity/resource bindings. Preserve its unavailable production status and do not silently reduce multiple anchors to one. Record any untested prerequisites; a passive result is not proof of production readiness or recommendation quality.
 - [ ] With authorization, build native artifacts through GitHub workflows and test both hosts against real local data on Lyrion, including an independently named provider. Compare full logs, settings and preview output with the baseline and measure runtime and memory.
 - [ ] Update owned SPI, host and provider-authoring documentation to describe only behavior verified in this iteration. Keep graph and alternative-engine work marked future. Record remaining compatibility limitations before proposing a release.
 
@@ -72,6 +81,7 @@ Local audit on 2026-12-04: `bliss-playlist-guidance-spi` `8b2a9b4`, `lms-bliss-g
 
 - Unknown or partially supported descriptors must not lead to silent scoring with invented semantics.
 - One failed, slow or malformed provider must not disable healthy guidance or leave DSTM stuck.
+- Resources must remain valid for their declared lifetime and be isolated and cleaned up appropriately when sessions overlap or terminate unexpectedly.
 - Explicit zero, negative influence, missing values and disabled settings must remain distinct.
 - Candidate IDs, virtual-library restrictions and repeat windows must remain correct across both native boundaries.
 - Existing target-share, combined provider contributions, diagnostics and UI must retain host-specific behavior, including when several providers are enabled.

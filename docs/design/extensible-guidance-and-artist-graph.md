@@ -316,6 +316,54 @@ preserving explicit zero/false values and the established settings layout,
 localization and save/reset behaviour. New declared controls should render
 through the shared renderer without provider-specific host UI code.
 
+### Session lifecycle, identities and resources
+
+Candidate availability and resource preparation need an end-to-end audit
+before choosing a contract change. The existing native SPI describes a
+job-scoped `prepare` followed by one or more bounded `score` calls; `prepare`
+does not guarantee a complete candidate cohort. Some providers may nevertheless
+need candidate-specific features in a trusted resource before scoring. Trace
+when each host admits candidates, whether cohorts change, and how multiple
+anchors, repeated calls and singleton batches are handled. Compare a frozen
+job-scoped identity artifact, provider-owned read-only data access and
+batch-scoped preparation, including consistency and performance trade-offs.
+Check whether the existing `eligible-candidate-identities-v1` artifact is
+sufficient for each actual path. Do not require the entire library or invent
+a batch-preparation mechanism without evidence that it is needed.
+
+Host anchor and candidate IDs, Lyrion track identities and provider-specific
+identities are distinct. A provider resolves and validates the mapping using
+evidence appropriate to its source; hosts must not need provider-specific
+identity logic. Filenames or loosely matching metadata alone do not prove
+equivalence. Missing, stale, ambiguous or unsupported mappings must be reported
+and handled without assigning another track's evidence to a candidate.
+
+The contract must define the creator, owner, validity period and cleanup
+responsibilities for each temporary artifact and resource, including normal
+close, cancellation, timeout, provider crash and host termination. Concurrent
+jobs and provider sessions must be isolated. Specify bounded resource use and
+consistent read-only SQLite access or snapshots where relevant; do not assume
+that a live database is automatically a consistent frozen snapshot.
+
+Distinguish a missing observation, a successfully evaluated neutral signal,
+an unsupported capability, invalid data and a provider failure. Define which
+invalid responses require rejecting a whole batch and when missing individual
+signals are acceptable. Missing optional guidance never makes an otherwise
+eligible candidate ineligible; a failing provider must not suppress healthy
+providers. Hosts and providers must expose enough structured diagnostics to
+explain these outcomes without leaking secrets.
+
+Prefer compatible SPI extensions and negotiated capabilities over a new
+version for its own sake. If a breaking change is unavoidable, document why,
+the actual mixed-version behavior, rollout and rollback. Version numbers alone
+do not establish semantic compatibility.
+
+Use the existing Essentia research provider as a demanding compatibility case
+where feasible: verify identity, feature-resource and multi-anchor requirements
+without an Essentia-specific host workaround. A passive, neutral test is not
+production integration or evidence of useful active scoring. Neither active
+Essentia guidance nor a new similarity-engine SPI is required in iteration 1.
+
 ### Scoring and aggregation
 
 The preferred direction is for providers to return bounded raw signals plus
@@ -326,7 +374,8 @@ Consider whether an optional already-combined contribution is necessary, how
 its semantics are declared, and how independent controls and diagnostics stay
 available. Do not silently mix raw and preweighted values.
 
-Providers assess the same host-admitted batch independently. Collect their
+Providers assess host-admitted candidates independently in the contexts
+provided by the host. Collect their
 responses, then aggregate deterministically with bounded resource use; response
 order must not change ordinary weighted results. Put reusable mathematical
 semantics in a shared, versioned SPI component where practical, while each host
