@@ -1,5 +1,7 @@
 # Extensible Bliss guidance and combined artist similarity
 
+Tracked follow-ups: [generic guidance contract and host support](https://github.com/chrober/bliss-playlist-guidance-spi/issues/1) and [shared multi-source artist graph](https://github.com/chrober/bliss-similarity-design/issues/2).
+
 **Status:** Proposed design for discussion; not an implemented contract. The
 decisions and proposals below do not change the behaviour of released plugins.
 This document complements the existing [provider-discovery design](lyrion-guidance-provider-discovery.md),
@@ -353,10 +355,14 @@ eligible candidate ineligible; a failing provider must not suppress healthy
 providers. Hosts and providers must expose enough structured diagnostics to
 explain these outcomes without leaking secrets.
 
-Prefer compatible SPI extensions and negotiated capabilities over a new
-version for its own sake. If a breaking change is unavoidable, document why,
-the actual mixed-version behavior, rollout and rollback. Version numbers alone
-do not establish semantic compatibility.
+Current SPI-based installations have only one user, so compatibility between
+today's components and the future contract is not required. Choose the
+contract and version that best serve the new architecture, including breaking
+changes where useful, and upgrade the affected components together. This does
+not remove the requirement to preserve current features, behavior and user
+data. Accidental mismatches must fail visibly and safely, and any later
+capability/version negotiation must not infer semantic compatibility from a
+version number alone.
 
 Use the existing Essentia research provider as a demanding compatibility case
 where feasible: verify identity, feature-resource and multi-anchor requirements
@@ -643,11 +649,11 @@ localization mappings for unknown provider diagnostics still need a contract.
 
 ### Compatibility and failure
 
-Capabilities and policy versions must be negotiated end-to-end. An older host
-or provider must not silently apply different semantics when a required feature
-such as family bounding is unsupported. Define compatibility modes, actionable
-diagnostics and upgrade behaviour; do not claim that every existing release
-supports the proposed contract. A failed, timed-out, unavailable or invalid
+Capabilities and policy versions must be negotiated end-to-end. A mismatched
+host or provider must not silently apply different semantics when a required
+feature such as family bounding is unsupported. Upgrade current components as
+a coordinated set; compatibility modes for current releases are not required.
+Report incompatibilities clearly. A failed, timed-out, unavailable or invalid
 provider becomes neutral without disabling healthy providers or weakening
 host constraints. Engine failure needs an explicit, observable fallback policy;
 it must not silently change the chosen engine or bypass those constraints.
@@ -715,8 +721,9 @@ ownership and migration order require review before implementation.
    resource assumptions, version pins, log formats and legacy compatibility
    paths. Establish baseline tests and representative output.
 2. Specify and negotiate generic capability, policy, control mapping,
-   family/overlap and trace semantics. Preserve or explicitly version existing
-   contracts; make shared calculations testable without a specific provider.
+   family/overlap and trace semantics. Version the new contract clearly and
+   coordinate its consumers; make shared calculations testable without a
+   specific provider.
 3. Migrate both hosts incrementally, preserving hard constraints, settings
    UX, selection semantics and existing log bodies. A mismatch or unsupported
    semantic is visible and neutral, not silently reinterpreted.
@@ -753,8 +760,8 @@ fallback, then compare actual host output against released baselines.
   behavior during the initial migration?
 - How are collector settings, manual migration, source-specific cleanup, backup
   and graph availability presented and secured?
-- Which existing protocol versions can be preserved, which need capability
-  negotiation or a new version, and what is the compatibility rollout order?
+- What protocol version and capability negotiation best express the new
+  contract, and how should its components be upgraded together?
 - What are each host's default engine, explicit fallback and missing-analysis
   policies, and how are those policies communicated to users?
 - How do similarity engines expose library search, identity, score meaning and

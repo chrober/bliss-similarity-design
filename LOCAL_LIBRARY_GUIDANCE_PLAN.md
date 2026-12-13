@@ -1,5 +1,7 @@
 # Local library guidance plan
 
+Future work is tracked in [skip avoidance and recent affinity](https://github.com/chrober/lms-guidance-library-signals/issues/1) and [player-specific history and ratings](https://github.com/chrober/lms-guidance-library-signals/issues/2).
+
 **Status:** Track, album and artist listening signals and the optional APC
 listening-history source are implemented and released
 

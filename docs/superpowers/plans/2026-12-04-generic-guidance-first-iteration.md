@@ -10,6 +10,10 @@
 
 **Status:** Planning only. Exact wire fields and compatibility negotiation require the contract task below; existing identifiers in this plan describe current code, not an already approved new interface.
 
+**Audit:** [Initial lifecycle and compatibility findings](../../design/guidance-lifecycle-audit.md); further tracing and executable compatibility verification remain open.
+
+**Contract proposal:** [Candidate resources and policy negotiation](../../design/guidance-spi-contract-proposal.md); proposed compatibility and cleanup semantics still require review and executable conformance tests.
+
 ## Scope and release gates
 
 - Bliss remains the only primary engine required in this iteration. Do not introduce a requirement for an alternative engine.
@@ -18,7 +22,7 @@
 - A provider with an unknown ID and unknown channels must work through supported declared policies without host-specific source changes. Unknown policies must be visible and neutral, not silently reinterpreted.
 - The combined artist graph, collector migration, and alternative engines are later iterations. Keep existing separate artist paths working until their replacement is ready.
 - Use Essentia research only as a demanding passive compatibility case; do not activate or implement production Essentia guidance in this iteration.
-- Prefer compatible SPI extensions and negotiated capabilities; justify a breaking version only if the audit establishes it is necessary.
+- Backward compatibility between current releases and the new SPI is not required. Coordinate updates to hosts, shared support and providers; preserve existing functionality and user data, and fail safely on accidental mismatches.
 - No changes to Material Skin or upstream `lms-blissmixer`. Do not deploy, restart, publish or migrate data without separate authorization.
 
 ## Baseline and ownership
@@ -45,10 +49,13 @@ Local audit on 2026-12-04: `bliss-playlist-guidance-spi` `8b2a9b4`, `lms-bliss-g
 ### 2. Specify and test the generic contract
 
 - [ ] Extend the SPI specification and schemas with explicit supported policy/control mappings, candidate and anchor identity, structured explanation and localization metadata, and capability/version negotiation. Use provider-owned opaque identifiers; preserve zero, negative and missing values distinctly.
-- [ ] Define how existing providers map their current settings and channels without changing their meaning. Define safe behavior for older versions and unsupported declarations; never silently interpret an unknown policy as another policy.
+- [ ] Evaluate and finalize the proposed `bliss-guidance-jsonl-v3` handshake in the contract proposal. Make its `describe`/manifest exchange explicitly identify version, host-supported policies/scopes/preparation capabilities, provider channel requirements and selected settings mapping; reject accidental v2/v3 mismatches visibly without a legacy shim.
+- [ ] Define conformance examples for known plus unknown policies on independent channels, a channel with both known and unknown policy choices, inseparable groups, malformed group references, explicit zero, and descriptor/manifest contradictions. Assert an unknown selected policy never becomes a known policy or an implicit default.
+- [ ] Define how existing providers map their current settings and channels without changing their meaning. Upgrade them to the new contract; unsupported declarations and accidental version mismatches must fail safely, never silently interpret an unknown policy as another policy.
 - [ ] Specify provider-side identity binding between host anchor/candidate IDs, Lyrion identities and provider identities; test missing, stale, ambiguous and mismatched mappings. Specify which invalid responses reject a batch and which omissions are allowed, distinguishing neutral, missing, unsupported and failed results.
-- [ ] Specify artifact and resource ownership, lifetime and cleanup on close, cancellation, timeout, provider crash and host termination; session isolation, resource limits and consistent read-only SQLite access. Define mixed-version behavior and rollback for settings, artifacts and provider state before removing any working path.
+- [ ] Specify artifact and resource ownership, lifetime and cleanup on close, cancellation, timeout, provider crash and host termination; session isolation, resource limits and consistent read-only SQLite access. Define coordinated upgrade and safe recovery for settings, artifacts and provider state before removing any working path; functional old/new compatibility is not required.
 - [ ] Add Rust and schema tests for an unfamiliar provider and channels, invalid or unsupported policy, malformed or duplicate signals, zero/negative/confidence values, bounded diagnostics, and capability mismatch. Confirm tests fail before implementing the contract and pass afterward.
+- [ ] Cover a manifest containing both a supported independent channel and an unknown policy on another channel: current pinned Rust types reject the entire manifest. Evolve negotiation so supported independent channels remain usable without ever applying the unknown policy; verify dependent groups remain atomic.
 - [ ] Add permutation tests ensuring provider invocation order does not change ordinary weighted results. Preserve current host-specific aggregation and target-share behavior; do not assume policy formulas are identical across hosts.
 
 ### 3. Generic discovery, settings and provider lifecycle
@@ -73,6 +80,7 @@ Local audit on 2026-12-04: `bliss-playlist-guidance-spi` `8b2a9b4`, `lms-bliss-g
 
 - [ ] Run the existing SPI, shared-host, Lab, Better Call Bliss, optimizer and mixer test suites plus the new fixtures. Document skipped tests and environment requirements explicitly.
 - [ ] Exercise at least one real host-to-native-provider lifecycle with trusted resource preparation, multiple `score` calls with changing batches, partial coverage and cleanup. Inject cancellation, timeout, malformed responses, process failure and concurrent sessions; assert isolation and no unintended resource deletion.
+- [ ] Integrate and verify the mixer deadline fix: `fix/guidance-provider-deadline` commit `eb0abd4` has a regression test and passed Windows and Ubuntu CI, but is not merged, released or tested in a live Lab workflow. Verify process cleanup and real integration before release.
 - [ ] Where feasible, exercise the existing experimental Essentia provider in passive neutral mode with verified identity/resource bindings. Preserve its unavailable production status and do not silently reduce multiple anchors to one. Record any untested prerequisites; a passive result is not proof of production readiness or recommendation quality.
 - [ ] With authorization, build native artifacts through GitHub workflows and test both hosts against real local data on Lyrion, including an independently named provider. Compare full logs, settings and preview output with the baseline and measure runtime and memory.
 - [ ] Update owned SPI, host and provider-authoring documentation to describe only behavior verified in this iteration. Keep graph and alternative-engine work marked future. Record remaining compatibility limitations before proposing a release.
@@ -85,3 +93,15 @@ Local audit on 2026-12-04: `bliss-playlist-guidance-spi` `8b2a9b4`, `lms-bliss-g
 - Explicit zero, negative influence, missing values and disabled settings must remain distinct.
 - Candidate IDs, virtual-library restrictions and repeat windows must remain correct across both native boundaries.
 - Existing target-share, combined provider contributions, diagnostics and UI must retain host-specific behavior, including when several providers are enabled.
+
+## Follow-up: trusted job context and passive observation
+
+The provider integration audit identified the following host-neutral work. Its original branch and commit references are historical: re-check current implementations and tests before changing them. Resource-lease and immutable-descriptor transport have progressed independently; do not assume that progress also completes the job-context handoff or proves end-to-end operation.
+
+- [ ] Before provider factory and resource preparation, construct a unique per-job identity and one frozen, host-approved candidate cohort and anchor set. Give trusted provider preparation the matching original Lyrion track objects, exact candidate/anchor IDs and URL-MD5 identities, and selected channels and policies. Reuse exactly the same identity bindings in native prepare and score requests; do not require a provider to search for its own candidates. Keep live object references distinct from frozen scalar identity snapshots, and do not accept client-supplied paths as trusted resources.
+- [ ] Define and test ordering, duplicates, absent or invalid tracks, multiple anchors, concurrent players and batches. Reject inconsistent bindings rather than silently substituting identities or widening the eligible pool. Preserve the supported v2 wire path without requiring backwards compatibility with old plugin releases.
+- [ ] Specify an explicit passive observation mode: execute native scoring and validate and report the resulting signals and diagnostics, but do not apply them to selection, weights, constraints or random-number consumption. Zero influence alone is not observation. Test deterministic results with observation off and on, including alongside active guidance, provider failure and meaningful nonzero observed signals.
+- [ ] Audit the preparation, native-request and overall host deadlines together; instrument their separate durations and measure representative resource verification costs. Keep host responsiveness bounded without weakening generation-digest checks or treating timeout, lost response or cancellation as proof that a reader exited.
+- [ ] Assess prepared-session reuse only after measurement, as an optimization rather than a prerequisite. Any reuse must be bounded and isolated by provider, settings, resource generation and job/cohort; invalidate it safely on generation changes, errors, cancellation and process exit.
+- [ ] Complete lifecycle tests for partial preparation, cancellation, provider crash and lost responses: retain leases and private artifacts until explicit reader-reaped or reader-not-started proof, including across restart, and provide safe recovery for unresolved jobs. Verify nonzero native-child exits and resource cleanup rather than inferring success from a partial response.
+- [ ] Exercise the contract with an independently named third-party provider and both hosts, including snapshot and generation-guard resources, digest mismatch, malformed identities and v2/v3 paths. Compare existing settings, selection and log/preview output; record actual revisions, test coverage and any remaining live-Pi acceptance gaps. The external Essentia integration remains owned by its separate implementation, not by host-specific branches.

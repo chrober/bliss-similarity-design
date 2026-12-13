@@ -1,5 +1,7 @@
 # Bliss transition-quality experiment and evaluation plan
 
+Tracked by [issue #3](https://github.com/chrober/bliss-similarity-design/issues/3).
+
 **Status:** Working implementation concept  
 **Scope:** Experimental contributor work across the Bliss ecosystem  
 **Last reviewed:** 2026-09-09

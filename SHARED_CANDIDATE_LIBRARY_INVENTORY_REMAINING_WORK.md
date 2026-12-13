@@ -1,5 +1,7 @@
 # Shared candidate-library inventory: remaining work
 
+**Current follow-up issues:** [inventory hardening](https://github.com/chrober/lms-bliss-library/issues/3), [build-time integration](https://github.com/chrober/lms-bliss-library/issues/2), and [post-scan refresh](https://github.com/chrober/lms-bliss-library/issues/1). The November baseline below is historical; the shared inventory has since been merged and released.
+
 This document tracks the work remaining before the shared inventory can be
 merged and released. The [original plan](SHARED_CANDIDATE_LIBRARY_INVENTORY_PLAN.md)
 contains the broader design and historical measurements; its opening status

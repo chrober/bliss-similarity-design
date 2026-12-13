@@ -1,5 +1,7 @@
 # Acoustic path finding for Better Call Bliss
 
+Remaining work: [shared path-engine convergence](https://github.com/chrober/bliss-playlist-optimizer/issues/2) and [route discovery and trajectory quality](https://github.com/chrober/bliss-playlist-optimizer/issues/3).
+
 **Status:** The outer-planner-neutral anchored A-to-B kernel serves destination routes, strict fixed-count global gap planning, and minimum-total repeat-window repair; optional budgeted difficult-transition planning, preserved-extension placement, and the shared trajectory model remain partial  
 **Scope:** Destination routes, gap repair, preserved-anchor insertion, fixed-set sequencing, and extension placement  
 **Last reviewed:** 2026-10-21  

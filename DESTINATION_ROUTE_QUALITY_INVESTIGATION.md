@@ -1,5 +1,7 @@
 # Destination-route quality investigation
 
+Follow-up work is tracked in [optimizer issue #3](https://github.com/chrober/bliss-playlist-optimizer/issues/3).
+
 **Date:** 2026-08-11  
 **System:** Lyrion at `192.168.1.111`, Better Call Bliss `0.15.4`, bliss-playlist-optimizer `0.1.4`  
 **Status:** Gate 1 diagnostics/constraints, Gate 2 adjacent path search, and the conservative learned/Static direct-edge safeguard are implemented and live-validated; depth-aware trajectory search and listening validation remain.  

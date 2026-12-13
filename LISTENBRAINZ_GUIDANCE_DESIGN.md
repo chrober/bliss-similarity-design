@@ -6,7 +6,7 @@ Status: proposed; not implemented. This document records the selected direction 
 
 Provide an alternative to Last.fm's artist and track similarity in compatible Bliss hosts. Bliss remains responsible for acoustic candidate admission, virtual-library restrictions and hard repeat rules; optional guidance can only influence eligible candidates.
 
-We considered a single plugin with selectable sources, separate providers with shared components, and a copied provider with later extraction. The selected direction is **separate discoverable Last.fm and ListenBrainz providers, with common implementation extracted incrementally**. This preserves independent configuration and source ownership without prematurely building a universal framework.
+We considered a single plugin with selectable sources, separate providers with shared components, and a copied provider with later extraction. The selected first delivery is **a separate discoverable ListenBrainz provider, adapted from the existing Last.fm provider, with its own database**. Prioritize a working replacement; defer common-storage extraction and the combined graph until later.
 
 ## Components and scope
 
@@ -29,11 +29,23 @@ Provider discovery alone is not proof of end-to-end support: Lab has Last.fm-spe
 
 Match the Last.fm provider's two user-facing choices: **Online with cache** and **Prefer offline**. Define their precise freshness, missing-result and fallback behaviour against the existing provider before implementation. Prefer offline is not a guarantee of zero network access.
 
-- Persist artist similarities in a provider-owned SQLite graph. Store MBIDs, display names, directed source-to-target relationships, raw score/rank, algorithm identity, retrieval/freshness metadata and positive versus successful-empty status. Never infer a reverse edge from a forward edge.
+- Persist artist similarities in SQLite. Store MBIDs, display names, directed source-to-target relationships, raw score/rank, algorithm identity, retrieval/freshness metadata and positive versus successful-empty status. Never infer a reverse edge from a forward edge. The choice between one shared database and independent files remains open; see below.
 - Track/recording similarities use a bounded, temporary cache only; never persist them in the artist graph. Offline track guidance is available only while relevant temporary cache entries remain available.
 - Keep ListenBrainz data, policies and usage accounting separate from Last.fm. Verify dataset-specific storage, retention and redistribution terms before implementing persistent storage or publishing. Do not copy Last.fm-specific limits as if they applied to ListenBrainz.
 - Respect the applicable service limits and identifying User-Agent requirements. The documented main ListenBrainz API limit must not automatically be assumed to govern its Labs service; confirm Labs policy and account for changing algorithms, unavailable endpoints and response schemas.
 - Bound preparation time and resource use. Network failures, unknown artists, timeouts, rate limits and persistence failures must produce partial or neutral guidance rather than block playback. Return usable guidance before asynchronous persistence where feasible, and ensure concurrency and shutdown are safe.
+
+### Database sharing: options for decision
+
+**One shared SQLite database** can hold multiple providers without merging their evidence. A shared storage component, bundled with each provider rather than installed as a Lyrion plugin, would own its schema, migrations and compatibility contract. Source identity must be included in uniqueness constraints, queries, directed edges, result status, freshness, score/rank, algorithm version, accounting and deletion. An artist identity may link independently sourced aliases and identifiers, but names must not be merged on ambiguous matches. A lookup or empty result from one source must never suppress another source. Track caches remain temporary and separate from the persistent artist graph.
+
+The shared file offers one backup and fewer duplicated artist identities, but independent processes share SQLite's single-writer boundary, database migrations, file permissions and a maintenance/failure domain. A shared store needs short transactions, bounded busy handling and nonblocking/deferred persistence; host playback cannot depend on a busy writer. Coordinate schema upgrades and compatibility across provider versions, mixed-version deployments, concurrent maintenance and rollback. Backup must use a consistent SQLite snapshot, including WAL state when applicable. Cleanup, deletion, user controls, data budgets and licence/retention policies must be scoped per source; source-specific deletion must not damage another provider's data. Uninstalling or disabling one provider must leave the others usable.
+
+**Deferred combined graph:** Merge source observations into a unified artist relationship view while retaining each source's original scores, ranks, timestamps and provenance. Increasing coverage and giving stronger, bounded guidance to relationships supported by multiple enabled sources are both intended benefits. Scores from different services are not directly comparable; design and test a defensible combination policy, prevent double boosts, and retain source-scoped expiry, deletion, licensing and disabled-provider semantics. The first ListenBrainz release does not implement this graph or migrate the Last.fm database.
+
+**Separate databases using shared code** isolate locking, schema evolution, backup, maintenance and licensing, while making source-specific deletion simple. They duplicate some artist identities and users must back up multiple files. A shared code library can still provide the same schema and maintenance mechanics to both providers without a shared runtime dependency.
+
+**Migration is not implicit.** Last.fm currently owns an existing SQLite graph; preserve it unchanged until a separately reviewed, recoverable migration with backup, source attribution, integrity checks, rollback and old/new version compatibility is approved. No cross-source migration or conversion is authorized by this design discussion. Evaluate whether the modest identity deduplication and one-file backup benefit justify the tighter coupling before choosing a shared physical file.
 
 ## Library update and management
 

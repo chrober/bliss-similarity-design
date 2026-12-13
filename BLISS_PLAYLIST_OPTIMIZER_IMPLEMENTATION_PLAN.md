@@ -1,5 +1,7 @@
 # Better Call Bliss productization and implementation plan
 
+Current follow-up issues are linked from the [Better Call Bliss backlog](https://github.com/chrober/lms-better-call-bliss/blob/main/IMPROVEMENT_BACKLOG.md). Native follow-ups include [shared path convergence](https://github.com/chrober/bliss-playlist-optimizer/issues/2), [route discovery and quality](https://github.com/chrober/bliss-playlist-optimizer/issues/3), [Extended Isolation Forest](https://github.com/chrober/bliss-playlist-optimizer/issues/4) and [large-library benchmarks](https://github.com/chrober/bliss-playlist-optimizer/issues/5).
+
 **Status:** In progress - Better Call Bliss `0.22.13` packages optimizer
 `v0.2.8`. Target duration, combined automatic improvement, Extras-specific
 defaults, preview-status recovery and on-demand library caches have been
