@@ -207,3 +207,26 @@ exploratory fixture, not a durable CI conformance suite.
   imports the actual guidance module, not the complete mixer HTTP endpoint,
   Lab, Lyrion, an installed binary, cancellation or Essentia. The ephemeral
   harness is at `C:\Users\chris\AppData\Local\Temp\guidance-mixer-session-d5a719dc7e234257b2dca5711f6bc5e9`.
+
+## Bounded-score checkpoint (2026-12-18)
+
+The earlier revision-specific observations remain historical. On the
+`feature/guidance-spi-v3` branches:
+
+- SPI `2c22d85` lets providers declare `max_candidates_per_score` and require
+  `bounded_score_batches_v1`; hosts without that capability cannot activate the
+  affected channel.
+- Mixer `3f6997b` splits a score cohort within one prepared session. Mixer
+  `e1c46f5` additionally retains bounded per-batch diagnostics, reports omitted
+  records and preserves log-event order. Its Windows suite passed 30 tests;
+  two real-provider tests were skipped because their binaries were unavailable.
+- Optimizer `1c9c56f` applies the negotiated limit independently to edge and
+  global passes in one session. Synthetic provider-process tests cover boundary
+  sizes through 401 candidates, duplicate identities, invalid or failed later
+  batches, and reader reaping. Its Windows `cargo test --locked`, format and
+  Clippy checks passed; two real-provider tests were skipped. GitHub CI and a
+  live Lyrion/Essentia integration test are separate verification gates.
+
+Neither host's synthetic coverage proves real Essentia operation, global
+deadline behavior for several batches, or lease reconciliation after an
+unconfirmed reader exit or host restart. Preserve those as open work.
