@@ -243,4 +243,7 @@ accepts a 401-candidate request with a real synthetic snapshot reader, verifies
 reader reaping, and rejects an over-limit envelope without starting the reader.
 That local test is not a rerun of Essentia's composed test. Mixer CI run
 `50258802693` for `e1c46f5` failed on Windows when an existing provider test
-exceeded its deadline; rerun and investigate if reproduced.
+exceeded its deadline. The same test failed again in run `50259486415`;
+`4e4395b` increases only that protocol fixture's test allowance, leaving native
+deadlines and the separate deadline-enforcement test unchanged. Mixer CI run
+`50285157675` passed on both Windows and Linux at `4e4395b`.
