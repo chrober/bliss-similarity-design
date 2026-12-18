@@ -230,3 +230,17 @@ The earlier revision-specific observations remain historical. On the
 Neither host's synthetic coverage proves real Essentia operation, global
 deadline behavior for several batches, or lease reconciliation after an
 unconfirmed reader exit or host restart. Preserve those as open work.
+
+Follow-up verification: the Windows ignored real-provider tests for Library
+Signals passed locally for both optimizer `1c9c56f` and mixer `e1c46f5`; those
+tests do not exercise a provider-declared batching limit. The optimizer's GitHub
+CI run `50258282818` passed for `1c9c56f`.
+
+Essentia's separate Lab large-cohort CI job `152729286351` returned HTTP 413
+for a 401-candidate request before a native response. Mixer `b059a22` raises
+only the guidance endpoint's JSON envelope limit to 2 MiB. Its local test
+accepts a 401-candidate request with a real synthetic snapshot reader, verifies
+reader reaping, and rejects an over-limit envelope without starting the reader.
+That local test is not a rerun of Essentia's composed test. Mixer CI run
+`50258802693` for `e1c46f5` failed on Windows when an existing provider test
+exceeded its deadline; rerun and investigate if reproduced.
