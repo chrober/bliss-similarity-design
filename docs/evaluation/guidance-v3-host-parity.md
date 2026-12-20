@@ -91,15 +91,25 @@ same provider were still accepted. The released optimizer also prepares
 providers with both source tracks and history tracks, and the ListenBrainz
 acquisition and HTTP code is unchanged relative to its released main branch.
 This points to an existing workload/deadline limitation, but is not a timed
-v2-versus-v3 comparison. The deadline case needs its own investigation.
+v2-versus-v3 comparison on real network traffic. A subsequent isolated Pi
+test compared the official released ListenBrainz SPIv2 binary (`v0.1.0`,
+SHA-256 `4cd00b01b6e4a9ada2ffbd9636ff8e13ae22aa21d7f94e909874162633a5eb29`)
+with the installed SPIv3 binary. Both received the same 12 artist anchors,
+two concurrent requests and an 800 ms deadline against a local test server
+delaying each response by 300 ms. Each completed in 813 ms, attempted 12
+lookups and reported eight deadline failures. Each used a separate empty
+temporary graph; no production provider data was changed. This controlled
+result supports treating the observed deadline limitation separately from the
+SPIv3 migration; it is not a real-world performance benchmark.
 
 ## Still to verify
 
 - Compare representative selection and score behavior, provider settings,
   disabled providers and hard constraints with released hosts; log fixtures
   alone do not prove equivalent decisions.
-- Investigate the ListenBrainz preparation-deadline failures independently;
-  compare equivalent released and v3 workloads before asserting a regression.
+- Consider improving ListenBrainz preparation deadlines separately; the
+  controlled comparison above reproduced the same limitation under SPIv2 and
+  SPIv3, but did not compare real-network throughput.
 - Exercise a live Lab DSTM selection where a ListenBrainz track-matched
   candidate is chosen. The isolated real-data adapter check above proves the
   signal and multiplier but does not prove that particular queue outcome.
