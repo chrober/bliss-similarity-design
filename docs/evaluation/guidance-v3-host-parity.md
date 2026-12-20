@@ -25,6 +25,13 @@ explanation or channel label lacks a translation, retain the readable existing
 rationale or label rather than replacing it with an internal identifier.
 Localized provider-owned explanations remain supported.
 
+At ListenBrainz Lyrion provider commit `dea54f2`, the 14 Perl contract tests,
+two JavaScript settings tests and six Python packaging tests also passed
+locally. Its release workflow contains these tests but does not run on ordinary
+feature-branch pushes. Library Signals' provider
+[test workflow](https://github.com/chrober/lms-guidance-library-signals/actions/runs/50459260942)
+passed at `fc8b938`. These tests do not replace a real native-provider lookup.
+
 ## Existing Pi evidence
 
 Read-only inspection on 2026-12-20 found:
