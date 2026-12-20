@@ -87,8 +87,11 @@ without recording MBIDs in the Lyrion database. The released provider also
 requires these MBIDs before making a track request. Separately, structured
 diagnostics for the first route preview recorded 13 lookup failures because
 the provider's preparation deadline was exceeded; successful signals from the
-same provider were still accepted. This deadline case needs its own
-investigation; the evidence does not establish whether it is a v3 regression.
+same provider were still accepted. The released optimizer also prepares
+providers with both source tracks and history tracks, and the ListenBrainz
+acquisition and HTTP code is unchanged relative to its released main branch.
+This points to an existing workload/deadline limitation, but is not a timed
+v2-versus-v3 comparison. The deadline case needs its own investigation.
 
 ## Still to verify
 
