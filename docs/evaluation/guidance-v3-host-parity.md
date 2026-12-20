@@ -127,3 +127,34 @@ SPIv3 migration; it is not a real-world performance benchmark.
   signal and multiplier but does not prove that particular queue outcome.
 - Repeat interactive browser save/reset checks and additional settings,
   disabled-provider and route cases as appropriate for the release gate.
+
+## Additional parity review, 2026-12-20
+
+- Against released Lab `fa650bd`, the feature branch at `7786317` retains
+  byte-identical `_getMixData`, `_candidateSelectionSummaryDetails` and
+  `_selectionLogLines` function bodies after line-ending normalization. The
+  library policy, candidate-library snapshot and repeat-identity snapshot
+  modules are also unchanged. This is a source comparison, not a proof of
+  identical end-to-end decisions or unchanged behavior in their dependencies.
+- Lab's [CI run](https://github.com/chrober/lms-blissmixer-lab/actions/runs/50659713624)
+  passed at `7786317`. Its regression tests include disabled generic guidance
+  remaining neutral and performing no job-context preparation, and an
+  unsupported or failed ListenBrainz signal remaining neutral.
+- The optimizer's [CI run](https://github.com/chrober/bliss-playlist-optimizer/actions/runs/50345905991)
+  passed at `0a13d9c`. Its test output explicitly confirms the frozen
+  Bliss-only and guidance-policy fixture, disabled-host neutrality, and an
+  anchored-path case where guidance breaks an acoustic tie without admitting
+  candidates outside the supplied pool. These are controlled feature-branch
+  tests, not a same-input execution comparison against the released optimizer.
+- The user confirmed the settings pages work. A live Lab DSTM run after a
+  player-library switch retried without seed-genre filtering and selected
+  Christmas-library tracks. An earlier failure before the restart remains
+  unexplained; the transition tracker is in-memory and is reset at restart.
+- Recent Kitchen mixes exercised ListenBrainz artist guidance but reported
+  zero track matches. The isolated real-data score and multiplier above remain
+  the available track-guidance evidence; a live selected track match is rare
+  and has not been observed.
+
+The outstanding comparison is a reproducible same-input released-versus-v3
+selection/constraint check, especially with providers disabled and enabled.
+The checks above reduce uncertainty but do not establish full parity.
