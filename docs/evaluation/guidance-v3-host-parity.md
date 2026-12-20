@@ -49,20 +49,56 @@ Read-only inspection on 2026-12-20 found:
   lookups while continuing to mix. The warning-level messages do not establish
   their cause; they do not prove track-guidance parity.
 
-The Lab `Plugin.pm` on the Pi matched the feature checkout at the time of this
-inspection. Better Call Bliss's `GuidanceReporting.pm` did not match the new
-local fix; the fix was not deployed or live-tested as part of this check.
-Inspect exact installed and running revisions again before further tests.
+On 2026-12-20 the Better Call Bliss reporting fix was deployed and Lyrion was
+restarted with user approval. The deployed module's hash matched `448c356`;
+all ten `guidance_reporting.t` assertions passed against that installed module.
+The Lab `Plugin.pm` matched feature commit `af8baac`.
+
+A read-only destination preview (`preview-1797752482-0002`) used the Christmas
+inventory, two intermediate tracks and repeat windows of artist 5, album 10
+and track 100. Both intermediate Bliss row IDs were present in its frozen
+inventory. It prepared SPIv3 Library Signals and ListenBrainz; Last.fm was
+disabled for this job. A second preview completed after restart using the
+effective non-Christmas virtual library.
+
+With separate user approval, the actual queue-end Bliss me there action
+(`preview-1797752766-0002`) completed and appended one intermediate and the
+destination to Wohnzimmer. All 73 pre-existing queue entries stayed in order,
+and the player stayed stopped. Its intermediate was in the frozen Christmas
+inventory and did not occur in the captured track history. Its nearest prior
+same-album track was 11 positions away, outside the album window of 10; the
+recent five-track artist window also had no matching artist. Both enabled
+providers prepared successfully; the selected intermediate carried Library
+Signals contributions. These are representative examples, not exhaustive
+proof for every repeat-window edge case.
+
+The Pi's SPIv3 mixer endpoint was also tested with a copied, fresh ListenBrainz
+cache and two actual local recordings: Blues Traveler's *Christmas* and
+Jonny Lang's *Santa Claus Is Back in Town*. The provider returned an edge
+track-similarity signal of 0.5 and the native selection trace recorded a 0.375
+contribution at 75% influence. Passing that response through the installed Lab
+adapter and selector produced the expected 2.371374 multiplier. This isolated
+check did not select or play the tracks and did not modify the live cache.
+Both host settings pages returned HTTP 200 and contained all three provider
+sections; interactive save/reset behavior was not retested in the browser.
+
+Some warning-level ListenBrainz track-lookup failures correspond to tracks
+without recording MBIDs in the Lyrion database. The released provider also
+requires these MBIDs before making a track request. Separately, structured
+diagnostics for the first route preview recorded 13 lookup failures because
+the provider's preparation deadline was exceeded; successful signals from the
+same provider were still accepted. This deadline case needs its own
+investigation; the evidence does not establish whether it is a v3 regression.
 
 ## Still to verify
 
 - Compare representative selection and score behavior, provider settings,
   disabled providers and hard constraints with released hosts; log fixtures
   alone do not prove equivalent decisions.
-- Exercise an actual Bliss me there route with the coordinated v3 installation,
-  including its library and repeat-window restrictions and result reporting.
-- Investigate the ListenBrainz track-lookup failures with suitable diagnostic
-  evidence; verify a successful track contribution, not just artist guidance.
-- Deploy the latest relevant commits only with authorization, then compare the
-  resulting live output and behavior. Preserve the existing Pi test setup and
-  the user's settings and queues.
+- Investigate the ListenBrainz preparation-deadline failures independently;
+  compare equivalent released and v3 workloads before asserting a regression.
+- Exercise a live Lab DSTM selection where a ListenBrainz track-matched
+  candidate is chosen. The isolated real-data adapter check above proves the
+  signal and multiplier but does not prove that particular queue outcome.
+- Repeat interactive browser save/reset checks and additional settings,
+  disabled-provider and route cases as appropriate for the release gate.
