@@ -79,6 +79,13 @@ track-similarity signal of 0.5 and the native selection trace recorded a 0.375
 contribution at 75% influence. Passing that response through the installed Lab
 adapter and selector produced the expected 2.371374 multiplier. This isolated
 check did not select or play the tracks and did not modify the live cache.
+In a separately approved live Wohnzimmer DSTM test on 2026-12-20 at 09:13,
+the candidate library was Christmas and Lab selected two tracks from a pool
+of 20. The pool contained three ListenBrainz artist matches but no track
+matches, so the test did not verify selection of a track-supported candidate.
+Playback was started with the reported player volume at zero and was stopped
+after the test; a later inspection found a different queue and volume, whose
+origin was not established.
 Both host settings pages returned HTTP 200 and contained all three provider
 sections; interactive save/reset behavior was not retested in the browser.
 Shared host commit `5d2bdfe` adds executable tests of the actual shared
