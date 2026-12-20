@@ -81,6 +81,11 @@ adapter and selector produced the expected 2.371374 multiplier. This isolated
 check did not select or play the tracks and did not modify the live cache.
 Both host settings pages returned HTTP 200 and contained all three provider
 sections; interactive save/reset behavior was not retested in the browser.
+Shared host commit `5d2bdfe` adds executable tests of the actual shared
+control script's enable/disable, edit and inherited-reset event handlers with
+a minimal DOM. All ten shared-host Perl test files and the new Node test
+passed locally. Host parity tests verify that both hosts ship the reviewed
+shared script. These checks do not replace browser-level save/reload testing.
 
 Some warning-level ListenBrainz track-lookup failures correspond to tracks
 without recording MBIDs in the Lyrion database. The released provider also
