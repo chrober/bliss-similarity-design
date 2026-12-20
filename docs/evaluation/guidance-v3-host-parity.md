@@ -162,6 +162,33 @@ SPIv3 migration; it is not a real-world performance benchmark.
   the available track-guidance evidence; a live selected track match is rare
   and has not been observed.
 
-The outstanding comparison is a reproducible same-input released-versus-v3
-selection/constraint check, especially with providers disabled and enabled.
-The checks above reduce uncertainty but do not establish full parity.
+## Direct native optimizer comparison
+
+On 2026-12-20 the released Windows optimizer `v0.2.10` (SHA-256
+`5f11f777a86be8ccf4f5031fa9f2ac9935e00ba4dab58c39a63ccb76c7781291`)
+and the Windows SPIv3 artifact from [workflow 50459121777](https://github.com/chrober/bliss-playlist-optimizer/actions/runs/50459121777)
+at `0a13d9c` (SHA-256
+`183fbe8fd2f668c9e0596f5c8e4e52d57658faa43255d854e8042b416ea2010b`)
+were run locally against the same versioned synthetic optimizer fixtures.
+Both artifact hashes matched their supplied SHA-256 files.
+
+[`compare_optimizer_guidance_parity.py`](../../scripts/compare_optimizer_guidance_parity.py)
+repeats these checks with caller-supplied binaries and optimizer checkout:
+
+- With guidance disabled, route scoring, automatic preview, feasible and
+  infeasible exact-count previews, and a multi-track preserve-order case yielded
+  identical JSON output across versions.
+- With guidance enabled, an independent deterministic fixture provider sent
+  equivalent positive and negative signals through SPIv2 to the released
+  optimizer and SPIv3 to the feature optimizer. Automatic and exact-count
+  previews accepted 42 signals in three batches each; output matched apart from
+  the request hash and the v3-only reader-lifecycle field. Both outputs had the
+  same final sequence, unique-membership and original-subsequence proofs,
+  scoring, decisions and selected positive guidance contribution. The check
+  independently resolves every returned track against the read-only synthetic
+  database and verifies the requested track, artist and album repeat windows.
+
+These are synthetic native optimizer comparisons, not full host-plugin or
+real-provider parity tests. In particular, they do not establish a same-input
+comparison of Lab's final weighted DSTM selection, nor do they prove every
+repeat-window edge case. The earlier real Pi checks remain separate evidence.
