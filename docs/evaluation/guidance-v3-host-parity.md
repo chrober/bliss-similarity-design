@@ -31,6 +31,9 @@ locally. Its release workflow contains these tests but does not run on ordinary
 feature-branch pushes. Library Signals' provider
 [test workflow](https://github.com/chrober/lms-guidance-library-signals/actions/runs/50459260942)
 passed at `fc8b938`. These tests do not replace a real native-provider lookup.
+The current native host commits also passed their respective suites:
+[optimizer `0a13d9c`](https://github.com/chrober/bliss-playlist-optimizer/actions/runs/50345905991)
+and [mixer `057b1ee`](https://github.com/chrober/bliss-mixer/actions/runs/50345728366).
 
 ## Existing Pi evidence
 
