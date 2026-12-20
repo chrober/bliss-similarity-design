@@ -146,6 +146,13 @@ SPIv3 migration; it is not a real-world performance benchmark.
   anchored-path case where guidance breaks an acoustic tie without admitting
   candidates outside the supplied pool. These are controlled feature-branch
   tests, not a same-input execution comparison against the released optimizer.
+- The released optimizer `5ecde05` also passed its [CI run](https://github.com/chrober/bliss-playlist-optimizer/actions/runs/46116957159).
+  The released and v3 commits have identical test bodies for disabled-host
+  neutrality and the anchored-path candidate-admission example; both CI logs
+  report those tests passing. Their frozen guidance fixture is identical and
+  both CI logs report the frozen-fixture test passing. This compares those
+  controlled cases across versions, not full playlist results or live
+  provider behavior.
 - The user confirmed the settings pages work. A live Lab DSTM run after a
   player-library switch retried without seed-genre filtering and selected
   Christmas-library tracks. An earlier failure before the restart remains
