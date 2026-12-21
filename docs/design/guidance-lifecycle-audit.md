@@ -273,3 +273,10 @@ After an unconfirmed reader at server restart, Better Call Bliss retains the
 protected history rather than inferring that the reader exited. Automatic
 reconciliation and safe release of those retained leases remains open; the
 tests above establish conservative retention, not restart recovery.
+
+Lab's generic selection path at `5c29798` still explicitly excludes Last.fm,
+ListenBrainz and Library Signals in favor of their established paths. It also
+accepts only bounded-influence policies for generic providers. Migrating those
+providers and supporting the existing target-share policy generically remain
+separate implementation work; passing parity and failure checks does not make
+the current host fully provider-neutral.
