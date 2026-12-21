@@ -208,3 +208,22 @@ The comparison used actual Lab selection functions and upstream weighted
 sampling; it did not run provider acquisition, the native mixer, a live queue,
 or a full virtual-library/repeat-filter scenario. No running player, library
 database or installed plugin was modified by this test.
+
+## Lab generic policy handoff
+
+Lab's SPIv3 branch `6ba525f` carries its frozen selected channels from
+provider preparation through to the native host, rather than reconstructing
+them from provider settings. An explicitly empty selection stays empty;
+existing paths without an explicit selection keep their previous behavior.
+
+On 2026-12-21, an isolated Lab contract test on the Pi used the running native
+mixer and a synthetic third-party process. With the resolved setting at 90%
+and the selected policy at 25%, the provider reported receiving 25%. Restoring
+the previous handoff made that test fail with 90%; the fixed handoff passed
+all 293 contract checks. The test did not modify installed plugins or player
+queues. Lab CI also passed for the implementation commit. The extra
+native-provider regression is in Lab commit `a0e6a2c`.
+
+This verifies the policy transport, not generic target-share selection or full
+provider-neutral migration. Lab still uses its existing dedicated paths for
+the three current providers and does not apply generic target-share policies.
