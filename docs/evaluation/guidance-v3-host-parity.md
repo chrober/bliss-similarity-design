@@ -224,9 +224,9 @@ all 293 contract checks. The test did not modify installed plugins or player
 queues. Lab CI also passed for the implementation commit. The extra
 native-provider regression is in Lab commit `a0e6a2c`.
 
-This verifies the policy transport, not generic target-share selection or full
+That test verifies policy transport, not generic target-share selection or full
 provider-neutral migration. Lab still uses its existing dedicated paths for
-the three current providers and does not apply generic target-share policies.
+the three current providers.
 
 A separate exploratory target-share observation test exposed another boundary:
 the then-tested native mixer advertised only `bounded_influence` during v3
@@ -251,12 +251,28 @@ All 300 contract checks passed, including a real target-share observation
 whose result appeared in debug output without entering selection. The same
 case failed against the older installed mixer. The test used a separate port
 and synthetic database; the installed mixer and player queues were untouched.
-The tested changes are not deployed or released. This does not implement
-active generic target-share selection.
+The tested observation changes were not deployed or released.
 
 Lab `a764343` extracts the existing ListenBrainz ranked-pool target-share
 calibration into a provider-neutral helper, with tests for the calculated
 weight, neutral cases and the 100% limit. ListenBrainz now uses the helper;
-its focused tests and the isolated Pi contract suite passed. The helper is
-preparation for generic selection, not evidence that generic active
-target-share policies are already wired into Lab.
+its focused tests and the isolated Pi contract suite passed.
+
+Lab `0e84d4e` and `cda0569` and native mixer `3f185c0` subsequently add
+active generic target-share selection for one target at a time. Conflicting
+active targets are disabled with a warning while bounded guidance and passive
+observations remain usable. Native scoring reports target-share evidence
+without treating it as a bounded contribution; Lab applies the pool-dependent
+calibration. Joint multi-target semantics remain future work.
+
+On 2026-12-21, an isolated Pi test used the ARM64 binary from [workflow
+50831710111](https://github.com/chrober/bliss-mixer/actions/runs/50831710111)
+at `3f185c0`, SHA-256
+`4fe5f8dbe172e211b3aa3876dd39a6e94836944c180d70dc6feeb6df539565bf`, Lab
+`cda0569` and a synthetic provider. All 312 contract checks passed, including
+active and passive target-share cases; the active case failed with the earlier
+native mixer. A separate controlled test using the real upstream candidate
+selector chose the same tracks for generic and existing ListenBrainz target
+profiles. These tests did not modify installed plugins or player queues. The
+changes are not deployed or released; existing providers still have dedicated
+Lab paths.
