@@ -247,3 +247,29 @@ exceeded its deadline. The same test failed again in run `50259486415`;
 `4e4395b` increases only that protocol fixture's test allowance, leaving native
 deadlines and the separate deadline-enforcement test unchanged. Mixer CI run
 `50285157675` passed on both Windows and Linux at `4e4395b`.
+
+## Failure isolation checkpoint (2026-12-21)
+
+The following checks cover the current SPIv3 feature branches, not released
+plugins or a full live restart/cancellation test:
+
+- Better Call Bliss `665cd27` tests independent leases for multiple providers
+  and concurrent jobs, partial reader proof, snapshot retention, and reloading
+  failed/cancelled protected history under count, age and size pressure. Its
+  [CI run](https://github.com/chrober/lms-better-call-bliss/actions/runs/50741357751)
+  passed. The history test creates a new history object; it does not restart
+  Lyrion or prove that a real child survived a restart.
+- Lab `5c29798` tests concurrent player isolation, provider exceptions and
+  cleanup when no mixer port exists. In that last case no HTTP request can
+  start, so the held lease is settled with local `not_started` proof. A failed
+  HTTP transport still retains the lease. Its [CI run](https://github.com/chrober/lms-blissmixer-lab/actions/runs/50741776785)
+  passed; the change has not been deployed for live verification.
+- Optimizer `217d155` runs two real synthetic-provider processes: one fails,
+  returns a malformed later batch, or times out; the other retains its 201
+  contributions. Both readers are reaped. Its [CI run](https://github.com/chrober/bliss-playlist-optimizer/actions/runs/50741197759)
+  passed.
+
+After an unconfirmed reader at server restart, Better Call Bliss retains the
+protected history rather than inferring that the reader exited. Automatic
+reconciliation and safe release of those retained leases remains open; the
+tests above establish conservative retention, not restart recovery.
