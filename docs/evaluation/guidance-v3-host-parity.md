@@ -241,6 +241,15 @@ mode and retains the provider's raw signal without adding selection weights or
 expanding the pool. Native tests include a real synthetic subprocess reading a
 generation-checked snapshot and reporting a reaped reader. Lab's 298-test
 contract suite passed in an isolated Pi copy with the real-mixer fixture
-skipped, and its CI passed. The new native and Lab changes have not yet been
-tested together on the Pi, deployed, or released.
-This does not implement active generic target-share selection.
+skipped, and its CI passed.
+
+A subsequent isolated Pi test used Lab `602580d`, a synthetic provider, and
+the ARM64 mixer built from `21cb3bb` in [workflow 50820810692](https://github.com/chrober/bliss-mixer/actions/runs/50820810692).
+The binary's SHA-256 was
+`98a815e0b2692434772eb909e47a324bb95369ec52030c4eeace8fe21c2f83d9`.
+All 300 contract checks passed, including a real target-share observation
+whose result appeared in debug output without entering selection. The same
+case failed against the older installed mixer. The test used a separate port
+and synthetic database; the installed mixer and player queues were untouched.
+The tested changes are not deployed or released. This does not implement
+active generic target-share selection.
