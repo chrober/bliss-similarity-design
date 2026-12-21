@@ -229,9 +229,18 @@ provider-neutral migration. Lab still uses its existing dedicated paths for
 the three current providers and does not apply generic target-share policies.
 
 A separate exploratory target-share observation test exposed another boundary:
-the native mixer currently advertises only `bounded_influence` during v3
+the then-tested native mixer advertised only `bounded_influence` during v3
 negotiation. A provider offering `target_share` was therefore not negotiated
 as active; a deliberately simple fixture that nevertheless returned a signal
-was rejected as an invalid score response. No target-share observation change
-was retained. Supporting it needs coordinated native and Lab behavior, without
-misrepresenting the requested policy or influencing candidate selection.
+was rejected as an invalid score response.
+
+Subsequent feature-branch changes implement observation-only negotiation:
+native mixer `71fa3d0` and `21cb3bb` permit target-share policy only for an
+explicit observation request with zero weights; Lab `85af83e` requests that
+mode and retains the provider's raw signal without adding selection weights or
+expanding the pool. Native tests include a real synthetic subprocess reading a
+generation-checked snapshot and reporting a reaped reader. Lab's 298-test
+contract suite passed in an isolated Pi copy with the real-mixer fixture
+skipped, and its CI passed. The new native and Lab changes have not yet been
+tested together on the Pi, deployed, or released.
+This does not implement active generic target-share selection.
