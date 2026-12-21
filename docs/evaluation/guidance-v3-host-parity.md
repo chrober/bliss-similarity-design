@@ -189,6 +189,22 @@ repeats these checks with caller-supplied binaries and optimizer checkout:
   database and verifies the requested track, artist and album repeat windows.
 
 These are synthetic native optimizer comparisons, not full host-plugin or
-real-provider parity tests. In particular, they do not establish a same-input
-comparison of Lab's final weighted DSTM selection, nor do they prove every
-repeat-window edge case. The earlier real Pi checks remain separate evidence.
+real-provider parity tests, and they do not prove every repeat-window edge
+case. The earlier real Pi checks remain separate evidence.
+
+## Direct Lab selection comparison
+
+On 2026-12-21, an isolated Pi test loaded Lab's released `fa650bd` and SPIv3
+`7786317` source separately, using each revision's contract-test LMS stubs and
+the same installed Bliss Mixer `CandidateSelection.pm` (SHA-256
+`3e0299d91e035cd444819944240a17a6c856b3a3a59f121525264446a688b8ca`).
+[`compare_lab_selection.pl`](../../scripts/compare_lab_selection.pl) supplied
+the same four synthetic, already-admitted candidates and a fixed random value.
+
+Both versions selected identical URLs in all five cases: disabled guidance
+`a,b`; play count `b,d`; ListenBrainz artist and track `b,c`; Last.fm artist
+`b,a`; and combined synthetic library-signal and ListenBrainz weights `b,c`.
+The comparison used actual Lab selection functions and upstream weighted
+sampling; it did not run provider acquisition, the native mixer, a live queue,
+or a full virtual-library/repeat-filter scenario. No running player, library
+database or installed plugin was modified by this test.
