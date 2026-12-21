@@ -253,3 +253,10 @@ case failed against the older installed mixer. The test used a separate port
 and synthetic database; the installed mixer and player queues were untouched.
 The tested changes are not deployed or released. This does not implement
 active generic target-share selection.
+
+Lab `a764343` extracts the existing ListenBrainz ranked-pool target-share
+calibration into a provider-neutral helper, with tests for the calculated
+weight, neutral cases and the 100% limit. ListenBrainz now uses the helper;
+its focused tests and the isolated Pi contract suite passed. The helper is
+preparation for generic selection, not evidence that generic active
+target-share policies are already wired into Lab.
