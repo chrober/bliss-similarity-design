@@ -28,10 +28,19 @@ my @tracks = (TestTrack->new('a', 9, 'Alpha', 'One'),
 my $profile = Plugins::BlissMixerLab::ListenBrainzSelection::prepare(\@tracks,
     {valid => 1, artist_candidates => {b => 1}, track_candidates => {c => 0.9}},
     {artist_strategy => 'bounded_influence', artist_level => 80, track_guidance => 75});
+my $target_profile = Plugins::BlissMixerLab::ListenBrainzSelection::prepare(\@tracks,
+    {valid => 1, artist_candidates => {b => 1}},
+    {artist_strategy => 'target_share', artist_level => 75});
+my $generic_target = Plugins::BlissMixerLab::GenericGuidanceSelection->can('profile')
+    ? Plugins::BlissMixerLab::GenericGuidanceSelection::profile('fixture', [qw(a b c d)],
+        [{channel=>'related', policy=>'target_share', weight=>0.75, target_percent=>75}],
+        {valid=>1, v3_signals=>[{candidate_id=>'b', channel=>'related', scope=>'global', score=>1, confidence=>1}]})
+    : undef;
 my $local = {active => 1, by_url => {a => {combined_weight => 0.5},
     b => {combined_weight => 2}, c => {combined_weight => 0.8}, d => {combined_weight => 1.4}}};
 my %cases;
-for my $name (qw(disabled playcount listenbrainz lastfm combined)) {
+for my $name (qw(disabled playcount listenbrainz listenbrainz_target lastfm combined generic_target)) {
+    next if $name eq 'generic_target' && !$generic_target;
     my $random = sub { 0.5 };
     my $playcount = $name eq 'playcount' ? -70 : 0;
     my $artists = $name eq 'lastfm' ? {beta => 1} : undef;
@@ -40,6 +49,8 @@ for my $name (qw(disabled playcount listenbrainz lastfm combined)) {
         \@tracks, 2, $playcount, $artists, 0, $random, undef, 0, 'fixture',
         $name eq 'combined' ? $local : undef, $artist_influence,
         $name eq 'combined' ? 1 : 0,
-        ($name eq 'listenbrainz' || $name eq 'combined') ? $profile : undef);
+        ($name eq 'listenbrainz' || $name eq 'combined') ? $profile
+            : $name eq 'listenbrainz_target' ? $target_profile : undef,
+        $name eq 'generic_target' ? [$generic_target] : undef);
 }
 print JSON::PP->new->canonical->encode(\%cases), "\n";
