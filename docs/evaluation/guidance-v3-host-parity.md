@@ -227,3 +227,11 @@ native-provider regression is in Lab commit `a0e6a2c`.
 This verifies the policy transport, not generic target-share selection or full
 provider-neutral migration. Lab still uses its existing dedicated paths for
 the three current providers and does not apply generic target-share policies.
+
+A separate exploratory target-share observation test exposed another boundary:
+the native mixer currently advertises only `bounded_influence` during v3
+negotiation. A provider offering `target_share` was therefore not negotiated
+as active; a deliberately simple fixture that nevertheless returned a signal
+was rejected as an invalid score response. No target-share observation change
+was retained. Supporting it needs coordinated native and Lab behavior, without
+misrepresenting the requested policy or influencing candidate selection.
