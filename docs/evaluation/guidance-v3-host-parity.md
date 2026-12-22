@@ -291,7 +291,10 @@ the affected channel rather than being guessed.
 Focused tests compare the old and generic calculated weight, and an isolated
 Pi test using the real upstream selector produced the same `b,c` selection
 for both paths. Lab's contract suite and CI passed. This is a synthetic
-comparison, not a live mix or complete log-format comparison. Provider metadata
-has not yet been connected to these options; ListenBrainz still uses its
-dedicated path. Preserve the existing settings and full log bodies when
-completing that migration.
+comparison, not a live mix or complete log-format comparison. Lab `c0d406b`
+resolves optional scoring interpretation fields from a generic provider
+control separately from the native wire policy; the isolated Pi contract
+suite passed. The ListenBrainz provider has not yet declared these fields and
+still uses its dedicated Lab path. Validate and document the provider contract,
+and preserve the existing settings and full log bodies when completing that
+migration.
