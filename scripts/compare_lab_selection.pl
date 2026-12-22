@@ -36,11 +36,22 @@ my $generic_target = Plugins::BlissMixerLab::GenericGuidanceSelection->can('prof
         [{channel=>'related', policy=>'target_share', weight=>0.75, target_percent=>75}],
         {valid=>1, v3_signals=>[{candidate_id=>'b', channel=>'related', scope=>'global', score=>1, confidence=>1}]})
     : undef;
+my $generic_listenbrainz = Plugins::BlissMixerLab::GenericGuidanceSelection->can('profile')
+    ? Plugins::BlissMixerLab::GenericGuidanceSelection::profile('fixture', [qw(a b c d)], [
+        {channel=>'artist', policy=>'bounded_influence', weight=>0.8,
+            signal_interpretation=>'positive_presence', confidence_handling=>'ignore', combination=>'independent'},
+        {channel=>'track', policy=>'bounded_influence', weight=>0.75,
+            signal_interpretation=>'positive_score', confidence_handling=>'ignore', combination=>'independent'},
+    ], {valid=>1, v3_signals=>[
+        {candidate_id=>'b', channel=>'artist', scope=>'global', score=>1, confidence=>1},
+        {candidate_id=>'c', channel=>'track', scope=>'global', score=>0.9, confidence=>1},
+    ]}) : undef;
 my $local = {active => 1, by_url => {a => {combined_weight => 0.5},
     b => {combined_weight => 2}, c => {combined_weight => 0.8}, d => {combined_weight => 1.4}}};
 my %cases;
-for my $name (qw(disabled playcount listenbrainz listenbrainz_target lastfm combined generic_target)) {
+for my $name (qw(disabled playcount listenbrainz listenbrainz_target lastfm combined generic_target generic_listenbrainz)) {
     next if $name eq 'generic_target' && !$generic_target;
+    next if $name eq 'generic_listenbrainz' && !$generic_listenbrainz;
     my $random = sub { 0.5 };
     my $playcount = $name eq 'playcount' ? -70 : 0;
     my $artists = $name eq 'lastfm' ? {beta => 1} : undef;
@@ -51,6 +62,7 @@ for my $name (qw(disabled playcount listenbrainz listenbrainz_target lastfm comb
         $name eq 'combined' ? 1 : 0,
         ($name eq 'listenbrainz' || $name eq 'combined') ? $profile
             : $name eq 'listenbrainz_target' ? $target_profile : undef,
-        $name eq 'generic_target' ? [$generic_target] : undef);
+        $name eq 'generic_target' ? [$generic_target]
+            : $name eq 'generic_listenbrainz' ? [$generic_listenbrainz] : undef);
 }
 print JSON::PP->new->canonical->encode(\%cases), "\n";
