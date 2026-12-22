@@ -289,6 +289,28 @@ override and restores inheritance.
 Yes, but the safe form is **schema-driven rendering**, not arbitrary HTML
 injection.
 
+#### Single provider-owned settings declaration (SPIv3 integration goal)
+
+The provider's own settings page and consuming hosts should render shared
+guidance controls from the same provider-owned declaration, including order,
+groups, descriptions, labels, control types and visibility. Provider-only
+controls, such as credentials, remain on the provider page. Hosts add their
+own enablement, effective-value source and override/reset controls without
+embedding provider-specific settings or presentation.
+
+Adding, removing, regrouping or changing descriptions of supported controls
+must require only a provider update, not host-specific edits or coordinated
+host releases. Providers may use only renderer capabilities understood by the
+host; genuinely new control types or layout capabilities still require a
+framework upgrade and explicit compatibility handling. Do not silently drop
+unsupported controls or infer their semantics.
+
+The existing implementation discovers controls from descriptors but maintains
+separate provider-page markup; this single-declaration goal is not yet complete.
+Decide separately how the shared renderer is distributed and versioned. Bundled
+copies are one option, not a requirement, and a mandatory new Lyrion plugin
+dependency has not been decided.
+
 The provider descriptor may declare host-exposable controls:
 
 ```perl

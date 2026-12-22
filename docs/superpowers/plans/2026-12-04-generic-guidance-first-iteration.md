@@ -60,6 +60,9 @@ Local audit on 2026-12-04: `bliss-playlist-guidance-spi` `8b2a9b4`, `lms-bliss-g
 
 ### 3. Generic discovery, settings and provider lifecycle
 
+- [ ] Use one provider-owned declaration for shared controls, grouping, descriptions, presentation and visibility on both the provider page and host settings pages. Keep provider-only settings private and host enablement, override, inheritance and Save behavior host-owned.
+- [ ] Define supported renderer capabilities and version/failure behavior; decide how the common renderer is distributed without presupposing a mandatory shared Lyrion plugin. Normal provider-only changes to supported controls must not require host code changes or host releases.
+- [ ] Test an independently named provider: add, remove and reorder supported controls and groups, change localized descriptions, and verify both host pages and the provider page update without host modifications. Cover zero, inheritance, unsaved reset, availability and Classic/Material rendering.
 - [ ] Add shared-host tests for discovery of a synthetic provider, disabled-by-default behavior, inherited values, host overrides, explicit zero, localized labels, unavailable providers, and unsupported policies.
 - [ ] Extend the canonical shared host modules to resolve declared controls and policies and start only enabled compatible providers. Bound execution and ensure a failed provider is neutral without suppressing healthy providers.
 - [ ] Update both hosts' bundled shared files through their existing integration process. Run shared-host tests and each host's settings parity tests, including its existing placement, save/reset controls and annotations.
