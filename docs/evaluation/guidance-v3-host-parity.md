@@ -276,3 +276,22 @@ selector chose the same tracks for generic and existing ListenBrainz target
 profiles. These tests did not modify installed plugins or player queues. The
 changes are not deployed or released; existing providers still have dedicated
 Lab paths.
+
+## ListenBrainz migration preparation
+
+Lab `4864081` and `19a5050` add host-side scoring options needed to reproduce
+the existing ListenBrainz behavior: treating a positive artist score as a
+match, retaining the positive track score, and combining their weights
+independently. The legacy adapter ignores the confidence field; matching that
+behavior requires an explicit option, while the generic default still applies
+confidence. These options are internal to Lab's scoring context and do not
+change the native wire policy. Unknown values for these options neutralize
+the affected channel rather than being guessed.
+
+Focused tests compare the old and generic calculated weight, and an isolated
+Pi test using the real upstream selector produced the same `b,c` selection
+for both paths. Lab's contract suite and CI passed. This is a synthetic
+comparison, not a live mix or complete log-format comparison. Provider metadata
+has not yet been connected to these options; ListenBrainz still uses its
+dedicated path. Preserve the existing settings and full log bodies when
+completing that migration.
