@@ -294,7 +294,16 @@ for both paths. Lab's contract suite and CI passed. This is a synthetic
 comparison, not a live mix or complete log-format comparison. Lab `c0d406b`
 resolves optional scoring interpretation fields from a generic provider
 control separately from the native wire policy; the isolated Pi contract
-suite passed. The ListenBrainz provider has not yet declared these fields and
-still uses its dedicated Lab path. Validate and document the provider contract,
-and preserve the existing settings and full log bodies when completing that
-migration.
+suite passed.
+
+On 2026-12-22, ListenBrainz provider `bdeea10` declared the artist and track
+scoring semantics; shared host `09983c0` validates those declarations, and Lab
+`45ebcaf` bundles the same discovery validation. Provider-kit `457028a`
+documents the experimental fields and limits host-support claims. Lab
+`5e85639` retains scoring details and the target-share multiplier in generic
+contribution traces without changing log output. Focused provider, shared-host,
+generic-selection and runner tests passed locally; the cross-repository test
+accepted the actual three provider descriptors in both host discovery paths.
+CI for Lab `5e85639` was requested separately. These commits have not been
+deployed or released. ListenBrainz still uses its dedicated Lab path; preserve
+the existing settings and full log bodies when completing that migration.
