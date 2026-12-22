@@ -306,8 +306,8 @@ generic-selection and runner tests passed locally; the cross-repository test
 accepted the actual three provider descriptors in both host discovery paths.
 Lab `484deb9` and `19a26d5` also retain and compare the individual artist,
 track and target-share multipliers against the existing ListenBrainz path.
-Lab CI passed at `5e85639`; CI for `19a26d5` was requested separately. These
-commits have not been deployed or released.
+Lab CI passed at `5e85639` and `19a26d5`. These commits have not been
+deployed or released.
 
 ListenBrainz still uses its dedicated Lab path. Before switching it, preserve
 the existing settings and full log bodies, and address the generic runner's
