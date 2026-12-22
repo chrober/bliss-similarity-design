@@ -304,6 +304,13 @@ documents the experimental fields and limits host-support claims. Lab
 contribution traces without changing log output. Focused provider, shared-host,
 generic-selection and runner tests passed locally; the cross-repository test
 accepted the actual three provider descriptors in both host discovery paths.
-CI for Lab `5e85639` was requested separately. These commits have not been
-deployed or released. ListenBrainz still uses its dedicated Lab path; preserve
-the existing settings and full log bodies when completing that migration.
+Lab `484deb9` and `19a26d5` also retain and compare the individual artist,
+track and target-share multipliers against the existing ListenBrainz path.
+Lab CI passed at `5e85639`; CI for `19a26d5` was requested separately. These
+commits have not been deployed or released.
+
+ListenBrainz still uses its dedicated Lab path. Before switching it, preserve
+the existing settings and full log bodies, and address the generic runner's
+two-second end-to-end deadline: ListenBrainz configures a five-second direct
+request deadline, so live acquisition cannot be assumed to complete within the
+generic host's budget. Cached results may still complete within that budget.
